@@ -113,14 +113,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                 </button>
-
-                <button onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-pqeRed-600 to-pqeSky-600 hover:opacity-95 transition shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>Setup Admin &amp; API</span>
-                </button>
             </div>
         </div>
     </header>
@@ -134,7 +126,7 @@
                 <div class="absolute right-0 top-0 w-16 h-16 bg-slate-100 rounded-bl-3xl -mr-2 -mt-2"></div>
                 <div class="text-xs font-semibold text-slate-500 mb-1">Peserta Aktif (NRP)</div>
                 <div id="statParticipants" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
-                <div class="text-[11px] text-slate-400 mt-1">Jumlah peserta aktif</div>
+                <div class="text-[11px] text-slate-400 mt-1">Privasi nama &amp; dept terjaga</div>
             </div>
 
             <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm relative overflow-hidden">
@@ -349,115 +341,11 @@
         </div>
     </footer>
 
-    <!-- Modal Setup Admin & API -->
-    <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-            <div class="bg-gradient-to-r from-pqeRed-600 to-pqeSky-600 px-5 py-4 flex items-center justify-between text-white">
-                <div>
-                    <h3 class="font-extrabold text-base">Integrasi Google Sheets (Admin)</h3>
-                    <p class="text-xs text-white/85">Hubungkan tab <code class="font-mono bg-white/20 px-1 rounded">Database_Valid</code> ke Dashboard</p>
-                </div>
-                <button onclick="closeAdminModal()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-
-            <div class="p-5 overflow-y-auto custom-scrollbar space-y-5 text-xs sm:text-sm">
-                <!-- Input URL API -->
-                <div class="space-y-2">
-                    <label for="apiUrlInput" class="block font-bold text-slate-800">URL Web App Google Apps Script (<code class="font-mono text-pqeRed-600">/exec</code>)</label>
-                    <input
-                        type="url"
-                        id="apiUrlInput"
-                        placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-pqeSky-500"
-                    >
-                    <div id="modalFeedback" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
-                    <div class="flex flex-wrap gap-2 pt-1">
-                        <button onclick="saveAndConnectApi()" class="px-4 py-2 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-pqeRed-600 to-pqeSky-600 hover:opacity-95 transition">
-                            Simpan &amp; Uji Data Live
-                        </button>
-                        <button onclick="switchToSampleMode()" class="px-4 py-2 rounded-xl font-semibold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-                            Gunakan Data Sample
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Panduan & Salin Kode GAS -->
-                <div class="border-t border-slate-200 pt-4 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-pqeSky-100 text-pqeSky-700 rounded">Langkah 1 (Admin)</span>
-                            <h4 class="font-bold text-slate-800 mt-1">Salin Kode Google Apps Script (<code class="font-mono">Code.gs</code>)</h4>
-                        </div>
-                        <button onclick="copyGasCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs bg-slate-900 text-white hover:bg-slate-800 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                            </svg>
-                            <span id="copyGasBtnText">Salin Kode GAS</span>
-                        </button>
-                    </div>
-
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        Buka spreadsheet <strong>Data Rekap Club PQE RW 2627</strong> &rarr; menu <strong>Extensions &rarr; Apps Script</strong> &rarr; tempel kode di bawah &rarr; klik <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <strong>Me</strong>, Who has access: <strong>Anyone</strong>).
-                    </p>
-
-                    <pre id="gasCodeBlock" class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-[11px] font-mono overflow-x-auto custom-scrollbar leading-relaxed">function doGet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName("Database_Valid");
-  if (!sheet) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "error", message: "Sheet Database_Valid tidak ditemukan" }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-
-  const values = sheet.getDataRange().getValues();
-  const tz = ss.getSpreadsheetTimeZone() || "Asia/Jakarta";
-  const records = [];
-
-  for (let i = 1; i &lt; values.length; i++) {
-    const row = values[i];
-    const uniqueKey = String(row[0] || "").trim();
-    const nrp = String(row[1] || "").trim();
-    if (!uniqueKey || !nrp) continue;
-
-    let tglStr = "";
-    if (row[4] instanceof Date &amp;&amp; !isNaN(row[4].getTime())) {
-      tglStr = Utilities.formatDate(row[4], tz, "yyyy-MM-dd");
-    } else {
-      tglStr = String(row[4] || "").trim().slice(0, 10);
-    }
-
-    records.push({
-      unique_key: uniqueKey,
-      nrp: nrp,
-      tgl: tglStr,
-      kategori: String(row[5] || "").trim().toUpperCase(),
-      jarak_km: Number(row[6]) || 0,
-      durasi_asli: Number(row[7]) || 0,
-      pace: String(row[8] || "").trim(),
-      durasi_terhitung: Number(row[9]) || 0,
-      judul: String(row[10] || "").trim()
-    });
-  }
-
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: "ok", updated_at: new Date().toISOString(), data: records }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script>
         // =========================================================================
         // KONFIGURASI UTAMA (URL Web App /exec sudah tertanam permanen)
         // =========================================================================
         const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyvNHPquV9ra7Jg49KI6FMVHsiPfsckb39lZa75-ViSUqYb6b8gbdktFzkNp7UOnyh8jw/exec";
-        const STORAGE_KEY_URL = "pqe_rw_2627_api_url";
 
         // Sementara dibuka mulai 2026-11-28 untuk menampilkan data uji coba 28 Nov.
         // Ubah ke "2026-12-01" pada tanggal 1 Desember 2026.
@@ -993,7 +881,7 @@
             }
         }
 
-        async function fetchLiveSheetData(url, fromModal = false) {
+        async function fetchLiveSheetData(url) {
             const refreshIcon = document.getElementById("refreshIcon");
             refreshIcon.classList.add("animate-spin");
 
@@ -1011,20 +899,11 @@
                 const syncTime = formatWibTime(json.updated_at);
 
                 activeApiUrl = url;
-                localStorage.setItem(STORAGE_KEY_URL, url);
                 setConnectionStatus(true, "Live: Google Sheets", syncTime);
                 rebuildDashboard(normalized);
-
-                if (fromModal) {
-                    showModalFeedback(`Berhasil terhubung! Memuat ${normalized.length} dari ${rawRows.length} baris di Database_Valid.`, true);
-                }
             } catch (err) {
                 console.error("Gagal memuat data Google Sheets:", err);
-                if (fromModal) {
-                    showModalFeedback(`Gagal terhubung: ${err.message}. Pastikan akses Web App disetel ke "Anyone".`, false);
-                } else {
-                    loadSampleData("Mode Sample (API Offline)");
-                }
+                loadSampleData("Mode Sample (API Offline)");
             } finally {
                 refreshIcon.classList.remove("animate-spin");
             }
@@ -1037,66 +916,15 @@
 
         function refreshCurrentSource() {
             if (activeApiUrl) {
-                fetchLiveSheetData(activeApiUrl, false);
+                fetchLiveSheetData(activeApiUrl);
             } else {
                 loadSampleData();
             }
         }
 
         // =========================================================================
-        // MODAL SETUP ADMIN & HELPER
+        // HELPER FORMAT TANGGAL & ESCAPE HTML
         // =========================================================================
-        function openAdminModal() {
-            document.getElementById("apiUrlInput").value = activeApiUrl || DEFAULT_API_URL || "";
-            document.getElementById("modalFeedback").classList.add("hidden");
-            document.getElementById("adminModal").classList.remove("hidden");
-        }
-
-        function closeAdminModal() {
-            document.getElementById("adminModal").classList.add("hidden");
-        }
-
-        function showModalFeedback(msg, isSuccess) {
-            const box = document.getElementById("modalFeedback");
-            box.textContent = msg;
-            box.className = isSuccess
-                ? "text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200";
-            box.classList.remove("hidden");
-        }
-
-        function saveAndConnectApi() {
-            const url = document.getElementById("apiUrlInput").value.trim();
-            if (!url || !url.startsWith("https://")) {
-                showModalFeedback("Masukkan URL Web App Google Apps Script yang valid (diawali https://).", false);
-                return;
-            }
-            fetchLiveSheetData(url, true);
-        }
-
-        function switchToSampleMode() {
-            activeApiUrl = "";
-            localStorage.removeItem(STORAGE_KEY_URL);
-            loadSampleData("Mode Data Sample");
-            showModalFeedback("Beralih ke Mode Data Sample.", true);
-        }
-
-        function copyGasCode() {
-            const codeText = document.getElementById("gasCodeBlock").textContent;
-            const textarea = document.createElement("textarea");
-            textarea.value = codeText;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand("copy");
-            document.body.removeChild(textarea);
-
-            const btnText = document.getElementById("copyGasBtnText");
-            btnText.textContent = "Tersalin!";
-            setTimeout(() => {
-                btnText.textContent = "Salin Kode GAS";
-            }, 2000);
-        }
-
         function formatDateIndo(yyyyMmDd) {
             if (!yyyyMmDd) return "-";
             const parts = yyyyMmDd.split("-");
@@ -1118,9 +946,8 @@
         // INISIALISASI SAAT HALAMAN DIMUAT
         // =========================================================================
         window.addEventListener("DOMContentLoaded", () => {
-            const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_API_URL;
-            if (savedUrl) {
-                fetchLiveSheetData(savedUrl, false);
+            if (DEFAULT_API_URL) {
+                fetchLiveSheetData(DEFAULT_API_URL);
             } else {
                 loadSampleData();
             }
