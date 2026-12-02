@@ -347,8 +347,7 @@
         // =========================================================================
         const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyvNHPquV9ra7Jg49KI6FMVHsiPfsckb39lZa75-ViSUqYb6b8gbdktFzkNp7UOnyh8jw/exec";
 
-        // Sementara dibuka mulai 2026-11-28 untuk menampilkan data uji coba 28 Nov.
-        // Ubah ke "2026-12-01" pada tanggal 1 Desember 2026.
+        // Periode resmi event: 01 Desember 2026 – 31 Januari 2027
         const EVENT_START_DATE = "2026-12-01";
         const EVENT_END_DATE = "2027-01-31";
         const ITEMS_PER_PAGE = 10;
@@ -502,10 +501,14 @@
             const runMap = new Map();
             const walkMap = new Map();
             const consMap = new Map();
+            const dailyDistByNrp = new Map();
 
             for (const r of records) {
                 uniqueNrps.add(r.nrp);
                 totalCountedMin += r.durasi_terhitung;
+
+                const dayKey = `${r.nrp}_${r.tgl}`;
+                dailyDistByNrp.set(dayKey, (dailyDistByNrp.get(dayKey) || 0) + r.jarak_km);
 
                 if (r.kategori === "RUN") {
                     totalRunKm += r.jarak_km;
@@ -529,28 +532,39 @@
                     entry.sessions += 1;
                 }
 
-                // Kategori Konsisten (Gabungan RUN + WALK berdasarkan Durasi Terhitung & Hari Aktif)
+                // Kategori Konsisten (Gabungan RUN + WALK berdasarkan Durasi Terhitung & Hari Aktif min. 1 km/hari)
                 if (!consMap.has(r.nrp)) {
                     consMap.set(r.nrp, { nrp: r.nrp, jarak: 0, durasi: 0, days: new Set(), sessions: 0 });
                 }
                 const cEntry = consMap.get(r.nrp);
                 cEntry.jarak += r.jarak_km;
                 cEntry.durasi += r.durasi_terhitung;
-                cEntry.days.add(r.tgl);
                 cEntry.sessions += 1;
+            }
+
+            // Hitung Hari Aktif Konsisten hanya untuk tanggal dengan akumulasi jarak >= 1 km
+            for (const [dayKey, totalDayKm] of dailyDistByNrp.entries()) {
+                if (totalDayKm >= 1) {
+                    const sepIdx = dayKey.indexOf("_");
+                    const nrp = dayKey.slice(0, sepIdx);
+                    const tgl = dayKey.slice(sepIdx + 1);
+                    if (consMap.has(nrp)) {
+                        consMap.get(nrp).days.add(tgl);
+                    }
+                }
             }
 
             runLeaderboard = Array.from(runMap.values())
                 .map(x => ({ ...x, activeDays: x.days.size }))
-                .sort((a, b) => b.jarak - a.jarak || b.durasi - a.durasi);
+                .sort((a, b) => (b.jarak - a.jarak) || (b.durasi - a.durasi));
 
             walkLeaderboard = Array.from(walkMap.values())
                 .map(x => ({ ...x, activeDays: x.days.size }))
-                .sort((a, b) => b.jarak - a.jarak || b.durasi - a.durasi);
+                .sort((a, b) => (b.jarak - a.jarak) || (b.durasi - a.durasi));
 
             consistentLeaderboard = Array.from(consMap.values())
                 .map(x => ({ ...x, activeDays: x.days.size }))
-                .sort((a, b) => b.durasi - a.durasi || b.activeDays - a.activeDays || b.jarak - a.jarak);
+                .sort((a, b) => (b.activeDays - a.activeDays) || (b.durasi - a.durasi) || (b.jarak - a.jarak));
 
             // Update KPI Cards
             document.getElementById("statParticipants").textContent = uniqueNrps.size.toLocaleString("id-ID");
@@ -558,17 +572,18 @@
             document.getElementById("statWalkKm").textContent = `${totalWalkKm.toFixed(2)} km`;
             document.getElementById("statTotalMin").textContent = `${Math.round(totalCountedMin).toLocaleString("id-ID")} mnt`;
 
-            // Update Badge Tab
+            // Update Tab Badges
             document.getElementById("badgeCountRun").textContent = runLeaderboard.length;
             document.getElementById("badgeCountWalk").textContent = walkLeaderboard.length;
             document.getElementById("badgeCountCons").textContent = consistentLeaderboard.length;
 
-            // Isi Datalist NRP
-            const datalist = document.getElementById("nrpOptions");
+            // Update Datalist NRP untuk pencarian cepat
             const sortedNrps = Array.from(uniqueNrps).sort();
-            datalist.innerHTML = sortedNrps.map(nrp => `<option value="${nrp}">`).join("");
+            document.getElementById("nrpOptions").innerHTML = sortedNrps
+                .map(nrp => `<option value="${nrp}">`)
+                .join("");
 
-            // Set default tanggal pencarian ke tanggal aktivitas terbaru jika masih kosong
+            // Set default tanggal lookup ke tanggal aktivitas terbaru jika belum diisi
             const dateInput = document.getElementById("lookupDate");
             if (!dateInput.value && records.length > 0) {
                 dateInput.value = records[0].tgl;
@@ -579,7 +594,7 @@
         }
 
         // =========================================================================
-        // RENDER TAB KLASEMEN & PAGINATION (10 PESERTA / HALAMAN)
+        // TAB & RENDER KLASEMEN (PAGINATION 10 PESERTA / HALAMAN)
         // =========================================================================
         function switchLeaderboardTab(tabName) {
             activeTab = tabName;
@@ -588,42 +603,41 @@
             const btnRun = document.getElementById("tabBtnRun");
             const btnWalk = document.getElementById("tabBtnWalk");
             const btnCons = document.getElementById("tabBtnCons");
-
-            const inactiveClass = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
-            btnRun.className = inactiveClass;
-            btnWalk.className = inactiveClass;
-            btnCons.className = inactiveClass;
-
-            document.getElementById("badgeCountRun").className = "px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-600";
-            document.getElementById("badgeCountWalk").className = "px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-600";
-            document.getElementById("badgeCountCons").className = "px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-600";
-
             const banner = document.getElementById("leaderboardBanner");
             const title = document.getElementById("leaderboardTitle");
             const desc = document.getElementById("leaderboardDesc");
             const subtitle = document.getElementById("activeTabSubtitle");
+
+            // Reset style tombol tab
+            btnRun.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-pqeRed-50";
+            btnWalk.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-pqeSky-50";
+            btnCons.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
+
+            document.getElementById("badgeCountRun").className = "px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-600";
+            document.getElementById("badgeCountWalk").className = "px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-600";
+            document.getElementById("badgeCountCons").className = "px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-600";
 
             if (tabName === "RUN") {
                 btnRun.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-pqeRed-600 text-white shadow-sm";
                 document.getElementById("badgeCountRun").className = "px-1.5 py-0.5 text-[10px] rounded-full bg-white/20 text-white";
                 banner.className = "px-5 py-3.5 bg-gradient-to-r from-pqeRed-600 to-pqeRed-500 text-white flex items-center justify-between";
                 title.textContent = "Kilometer Terbanyak — RUN";
-                desc.textContent = "Akumulasi jarak terhitung RUN (proporsional batas 60 menit/hari)";
+                desc.textContent = "Akumulasi jarak terhitung (proporsional batas 60 menit/hari)";
                 subtitle.textContent = "Klasemen Individu Kilometer Terbanyak RUN (Pace 05:00 – 08:59 /km)";
             } else if (tabName === "WALK") {
                 btnWalk.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-pqeSky-600 text-white shadow-sm";
                 document.getElementById("badgeCountWalk").className = "px-1.5 py-0.5 text-[10px] rounded-full bg-white/20 text-white";
                 banner.className = "px-5 py-3.5 bg-gradient-to-r from-pqeSky-600 to-pqeSky-500 text-white flex items-center justify-between";
                 title.textContent = "Kilometer Terbanyak — WALK";
-                desc.textContent = "Akumulasi jarak terhitung WALK (proporsional batas 60 menit/hari)";
+                desc.textContent = "Akumulasi jarak terhitung (proporsional batas 60 menit/hari)";
                 subtitle.textContent = "Klasemen Individu Kilometer Terbanyak WALK (Pace 09:00 – 20:00 /km)";
             } else {
                 btnCons.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-gradient-to-r from-pqeRed-600 to-pqeSky-600 text-white shadow-sm";
                 document.getElementById("badgeCountCons").className = "px-1.5 py-0.5 text-[10px] rounded-full bg-white/20 text-white";
                 banner.className = "px-5 py-3.5 bg-gradient-to-r from-pqeRed-600 via-slate-800 to-pqeSky-600 text-white flex items-center justify-between";
                 title.textContent = "Konsisten & Durasi Terbanyak";
-                desc.textContent = "Peringkat berdasarkan akumulasi durasi terhitung (maks. 60 mnt/hari) & jumlah hari aktif";
-                subtitle.textContent = "Klasemen Individu Konsisten & Durasi Terbanyak (RUN + WALK)";
+                desc.textContent = "Hari aktif dihitung jika akumulasi jarak minimal 1 km/hari • Kuota maks. 60 mnt/hari";
+                subtitle.textContent = "Klasemen Individu Konsisten & Durasi Terbanyak (Min. 1 km/hari)";
             }
 
             renderActiveLeaderboard();
