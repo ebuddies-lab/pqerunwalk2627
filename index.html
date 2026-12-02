@@ -66,12 +66,38 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        @keyframes sponsorMarquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .sponsor-track {
+            display: flex;
+            width: max-content;
+            animation: sponsorMarquee 26s linear infinite;
+        }
+        .sponsor-wrapper:hover .sponsor-track {
+            animation-play-state: paused;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- Top Accent Strip -->
     <div class="h-1.5 w-full bg-gradient-to-r from-pqeRed-600 via-white to-pqeSky-500"></div>
+
+    <!-- Running Sponsor Banner -->
+    <div class="bg-white border-b border-slate-200/80 py-2 overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-3">
+            <span class="flex-shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 border border-slate-200">
+                Official Sponsors
+            </span>
+            <div class="sponsor-wrapper relative flex-1 overflow-hidden">
+                <div class="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent z-10"></div>
+                <div class="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent z-10"></div>
+                <div id="sponsorTrack" class="sponsor-track items-center"></div>
+            </div>
+        </div>
+    </div>
 
     <!-- Header -->
     <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
@@ -351,6 +377,14 @@
         const EVENT_START_DATE = "2026-12-01";
         const EVENT_END_DATE = "2027-01-31";
         const ITEMS_PER_PAGE = 10;
+
+        // Daftar Logo Sponsor (Ganti URL 'logo' dengan link gambar logo sponsor asli Anda)
+        const SPONSOR_LOGOS = [
+            { name: "Tahu Kahfi", logo: "TahuKahfi.png" },
+            { name: "Simmon Lab", logo: "SimonLab.png" },
+            { name: "Kedai Berkah Aji", logo: "KedaiAji.png" },
+            { name: "Snack Utep", logo: "SnackUtep.png" }
+        ];
 
         // Data Sample Cadangan (jika koneksi internet/API sedang offline)
         const SAMPLE_ACTIVITIES = [
@@ -956,10 +990,30 @@
                 .replace(/"/g, "&quot;");
         }
 
+        function renderSponsorBanner() {
+            const track = document.getElementById("sponsorTrack");
+            if (!track || !Array.isArray(SPONSOR_LOGOS) || SPONSOR_LOGOS.length === 0) return;
+
+            // Gandakan daftar 2x agar animasi loop berjalan mulus tanpa jeda kosong
+            const loopItems = [...SPONSOR_LOGOS, ...SPONSOR_LOGOS];
+            track.innerHTML = loopItems.map(item => `
+                <div class="flex items-center justify-center px-5 sm:px-7">
+                    <img
+                        src="${escapeHtml(item.logo)}"
+                        alt="${escapeHtml(item.name)}"
+                        title="${escapeHtml(item.name)}"
+                        onerror="this.onerror=null;this.src='https://placehold.co/130x40/f1f5f9/475569?text=SPONSOR';"
+                        class="h-8 sm:h-9 w-auto max-w-[140px] object-contain rounded-lg transition duration-200 hover:scale-105"
+                    >
+                </div>
+            `).join("");
+        }
+
         // =========================================================================
         // INISIALISASI SAAT HALAMAN DIMUAT
         // =========================================================================
         window.addEventListener("DOMContentLoaded", () => {
+            renderSponsorBanner();
             if (DEFAULT_API_URL) {
                 fetchLiveSheetData(DEFAULT_API_URL);
             } else {
