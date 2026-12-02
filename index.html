@@ -85,25 +85,25 @@
     <!-- Top Accent Strip -->
     <div class="h-1.5 w-full bg-gradient-to-r from-pqeRed-600 via-white to-pqeSky-500"></div>
 
-    <!-- Running Sponsor Banner -->
-    <div class="bg-white border-b border-slate-200/80 py-5 overflow-hidden">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-3">
-            <span class="flex-shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 border border-slate-200">
-                Official Sponsors
-            </span>
-            <div class="sponsor-wrapper relative flex-1 overflow-hidden">
-                <div class="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent z-10"></div>
-                <div class="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent z-10"></div>
-                <div id="sponsorTrack" class="sponsor-track items-center"></div>
+    <!-- Sticky Top Bar: Running Sponsor Banner + Header -->
+    <div class="sticky top-0 z-30 shadow-sm">
+        <!-- Running Sponsor Banner -->
+        <div class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 py-2.5 sm:py-3.5 overflow-hidden">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-3">
+                <span class="flex-shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 border border-slate-200">
+                    Official Sponsors
+                </span>
+                <div class="sponsor-wrapper relative flex-1 overflow-hidden">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent z-10"></div>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent z-10"></div>
+                    <div id="sponsorTrack" class="sponsor-track items-center"></div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Header -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <!-- Brand & Title -->
-            <div class="flex items-center gap-3">
+        <!-- Header -->
+        <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pqeRed-600 to-pqeSky-500 p-0.5 shadow-md flex-shrink-0">
                     <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
                         <svg class="w-6 h-6 text-pqeRed-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -142,6 +142,7 @@
             </div>
         </div>
     </header>
+    </div>
 
     <!-- Main Content -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -1004,7 +1005,7 @@
                         alt="${escapeHtml(item.name)}"
                         title="${escapeHtml(item.name)}"
                         onerror="this.onerror=null;this.src='https://placehold.co/130x40/f1f5f9/475569?text=SPONSOR';"
-                        class="h-14 sm:h-16 w-auto max-w-[220px] object-contain rounded-lg transition duration-200 hover:scale-105"
+                        class="h-11 sm:h-14 w-auto max-w-[200px] object-contain rounded-lg transition duration-200 hover:scale-105"
                     >
                 </div>
             `).join("");
