@@ -85,64 +85,64 @@
     <!-- Top Accent Strip -->
     <div class="h-1.5 w-full bg-gradient-to-r from-pqeRed-600 via-white to-pqeSky-500"></div>
 
-    <!-- Sticky Top Bar: Running Sponsor Banner + Header -->
-    <div class="sticky top-0 z-30 shadow-sm">
-        <!-- Running Sponsor Banner -->
-        <div class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 py-2.5 sm:py-3.5 overflow-hidden">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-3">
-                <span class="flex-shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 border border-slate-200">
-                    Official Sponsors
-                </span>
-                <div class="sponsor-wrapper relative flex-1 overflow-hidden">
-                    <div class="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent z-10"></div>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent z-10"></div>
+    <!-- Sticky Header: Brand & Status (Kiri) + Large Running Sponsor Banner (Kanan) -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-5">
+            <!-- Kiri: Brand, Judul, Periode & Status Live Google Sheets -->
+            <div class="flex flex-col gap-2 lg:w-[360px] xl:w-[400px] flex-shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pqeRed-600 to-pqeSky-500 p-0.5 shadow-sm flex-shrink-0">
+                        <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-pqeRed-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-tight">
+                                PQE <span class="text-pqeRed-600">RUN</span> &amp; <span class="text-pqeSky-600">WALK</span> CHALLENGE
+                            </h1>
+                            <span class="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-gradient-to-r from-pqeRed-600 to-pqeSky-500 text-white">
+                                2026–2027
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                            Periode: <strong class="text-slate-700">01 Des 2026 – 31 Jan 2027</strong> • Maks. 60 Mnt/Hari
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Badge Live Google Sheets + Refresh -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                        <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        <span id="connectionText">Menghubungkan...</span>
+                        <span id="lastSyncTime" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"></span>
+                    </div>
+                    <button onclick="refreshCurrentSource()" title="Muat Ulang Data" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shadow-sm">
+                        <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kanan: Area Sponsor Berjalan Lebih Besar dengan Label di Atas Border -->
+            <div class="w-full lg:flex-1 min-w-0 flex flex-col gap-1">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+                        Official Sponsors
+                    </span>
+                </div>
+                <div class="sponsor-wrapper relative w-full overflow-hidden bg-slate-50/70 rounded-2xl border border-slate-200/70 py-2.5 px-2">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white to-transparent z-10"></div>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent z-10"></div>
                     <div id="sponsorTrack" class="sponsor-track items-center"></div>
                 </div>
             </div>
         </div>
-
-        <!-- Header -->
-        <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pqeRed-600 to-pqeSky-500 p-0.5 shadow-md flex-shrink-0">
-                    <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
-                        <svg class="w-6 h-6 text-pqeRed-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                    </div>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900">
-                            PQE <span class="text-pqeRed-600">RUN</span> &amp; <span class="text-pqeSky-600">WALK</span> CHALLENGE
-                        </h1>
-                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-gradient-to-r from-pqeRed-600 to-pqeSky-500 text-white">
-                            2026–2027
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Periode: <strong class="text-slate-700">01 Des 2026 – 31 Jan 2027</strong> • Kuota Maks. 60 Menit/Hari
-                    </p>
-                </div>
-            </div>
-
-            <!-- Status & Admin Button -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <div id="connectionBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                    <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span id="connectionText">Menghubungkan...</span>
-                    <span id="lastSyncTime" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"></span>
-                </div>
-
-                <button onclick="refreshCurrentSource()" title="Muat Ulang Data" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shadow-sm">
-                    <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                </button>
-            </div>
-        </div>
     </header>
-    </div>
 
     <!-- Main Content -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -1003,13 +1003,13 @@
             // Gandakan daftar 2x agar animasi loop berjalan mulus tanpa jeda kosong
             const loopItems = [...SPONSOR_LOGOS, ...SPONSOR_LOGOS];
             track.innerHTML = loopItems.map(item => `
-                <div class="flex items-center justify-center px-6 sm:px-10">
+                <div class="flex items-center justify-center px-6 sm:px-9">
                     <img
                         src="${escapeHtml(item.logo)}"
                         alt="${escapeHtml(item.name)}"
                         title="${escapeHtml(item.name)}"
-                        onerror="this.onerror=null;this.src='https://placehold.co/130x40/f1f5f9/475569?text=SPONSOR';"
-                        class="h-11 sm:h-14 w-auto max-w-[200px] object-contain rounded-lg transition duration-200 hover:scale-105"
+                        onerror="this.onerror=null;this.src='https://placehold.co/150x56/f1f5f9/475569?text=SPONSOR';"
+                        class="h-14 sm:h-20 w-auto max-w-[230px] object-contain rounded-lg transition duration-200 hover:scale-105"
                     >
                 </div>
             `).join("");
