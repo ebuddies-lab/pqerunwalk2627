@@ -358,15 +358,208 @@
             </div>
         </section>
 
+        <!-- Section Menu Pengundian Doorprize Mingguan -->
+        <section id="doorprizeSection" class="glass-card border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-900 via-pqeRed-700 to-pqeSky-700 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-sm sm:text-base">Pengundian Doorprize Mingguan</h2>
+                        <p class="text-[11px] text-white/80">Syarat min. 7.00 km/pekan • 2 Pemenang/pekan • Pemenang sebelumnya &amp; panitia otomatis dikecualikan</p>
+                    </div>
+                </div>
+                <button id="btnOpenCommitteePanel" type="button" onclick="toggleCommitteePanel()" class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1.5 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span>Edit NRP Panitia (<span id="committeeCountBadge">0</span>)</span>
+                </button>
+            </div>
+
+            <!-- Panel Edit NRP Panitia (Hanya terbuka saat Mode Panitia aktif) -->
+            <div id="committeeEditPanel" class="hidden bg-amber-50/90 border-b border-amber-200/90 p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">Mode Panitia — Daftar NRP Dikecualikan dari Undian</h3>
+                        <p class="text-[11px] text-amber-800">Masukkan NRP panitia (pisahkan dengan koma/spasi). Setelah disimpan, panel otomatis disembunyikan dari layar.</p>
+                    </div>
+                    <button type="button" onclick="lockCommitteeMode()" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-xs font-extrabold text-amber-950 transition">
+                        Kunci &amp; Sembunyikan
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <textarea
+                        id="committeeNrpInput"
+                        rows="2"
+                        placeholder="Contoh: 12345, 67890, 11223"
+                        class="flex-1 px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm font-mono font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    ></textarea>
+                    <button type="button" onclick="saveAndHideCommitteeNrps()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition self-start sm:self-stretch">
+                        Simpan &amp; Sembunyikan
+                    </button>
+                </div>
+
+                <div id="committeeTagList" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-5">
+                <!-- Kontrol Pilihan Pekan & Tombol Undi -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <div class="md:col-span-5">
+                        <label for="doorprizeWeekSelect" class="block text-xs font-bold text-slate-700 mb-1">Pilih Periode Pekan Undian</label>
+                        <select
+                            id="doorprizeWeekSelect"
+                            onchange="refreshDoorprizePool()"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pqeSky-500"
+                        ></select>
+                    </div>
+
+                    <div class="md:col-span-4 bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-2 flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-500">Kandidat Diundi (&ge; 7 km)</div>
+                            <div id="eligibleCountText" class="text-base font-extrabold text-slate-900">0 Peserta</div>
+                        </div>
+                        <button type="button" onclick="toggleEligibleListModal()" class="text-xs font-bold text-pqeSky-700 hover:underline">
+                            Lihat Daftar &rarr;
+                        </button>
+                    </div>
+
+                    <div class="md:col-span-3 flex gap-2">
+                        <button
+                            id="btnDrawDoorprize"
+                            type="button"
+                            onclick="startDoorprizeDraw()"
+                            class="hidden w-full py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-gradient-to-r from-pqeRed-600 to-pqeSky-600 hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none transition shadow-sm"
+                        >
+                            Undi 2 Pemenang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stage Animasi & Hasil Pemenang Pekan Terpilih -->
+                <div class="bg-gradient-to-br from-slate-50 via-white to-pqeSky-50/40 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs sm:text-sm font-extrabold text-slate-800" id="drawStageTitle">
+                            Pemenang Doorprize Pekan Terpilih
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="drawStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">
+                                Belum Diundi
+                            </span>
+                            <button id="btnResetWeekWinner" type="button" onclick="resetSelectedWeekWinners()" class="hidden text-[11px] font-bold text-pqeRed-600 hover:underline">
+                                Undi Ulang Pekan Ini
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2 Slot Kartu Pemenang (Lucky 7 Reel Style) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <div id="winnerSlot1" class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-4 text-center transition relative overflow-hidden">
+                            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">
+                                <span>Lucky 7 • Pemenang #1</span>
+                            </div>
+                            <div id="winnerSlot1Nrp" class="text-3xl sm:text-4xl font-black text-slate-300 tracking-[0.2em] my-2 font-mono">-----</div>
+                            <div id="winnerSlot1Meta" class="text-xs font-medium text-slate-400">Menunggu pengundian</div>
+                        </div>
+
+                        <div id="winnerSlot2" class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-4 text-center transition relative overflow-hidden">
+                            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">
+                                <span>Lucky 7 • Pemenang #2</span>
+                            </div>
+                            <div id="winnerSlot2Nrp" class="text-3xl sm:text-4xl font-black text-slate-300 tracking-[0.2em] my-2 font-mono">-----</div>
+                            <div id="winnerSlot2Meta" class="text-xs font-medium text-slate-400">Menunggu pengundian</div>
+                        </div>
+                    </div>
+
+                    <!-- Rekaman / Log Hasil Pengundian Pekan Terpilih -->
+                    <div id="drawRecordingBox" class="hidden bg-slate-900 text-slate-100 rounded-xl p-3.5 text-xs space-y-1.5 border border-slate-700">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-amber-400 uppercase tracking-wider text-[10px]">Rekaman Pengundian Resmi</span>
+                            <span id="drawRecordingTimestamp" class="font-mono text-[11px] text-slate-400"></span>
+                        </div>
+                        <p id="drawRecordingDetail" class="text-slate-200 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Daftar Kandidat Pekan Ini (Collapsible) -->
+                <div id="eligibleListBox" class="hidden border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-700">Daftar Kandidat Memenuhi Syarat &ge; 7.00 km Pekan Ini</span>
+                        <button type="button" onclick="toggleEligibleListModal()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Tutup</button>
+                    </div>
+                    <div id="eligibleChipsContainer" class="p-3.5 bg-white flex flex-wrap gap-2 max-h-48 overflow-y-auto custom-scrollbar"></div>
+                </div>
+
+                <!-- Rekap Pemenang Doorprize Semua Pekan (Otomatis Terkunci) -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">Rekap Pemenang Terkunci (Otomatis Dikecualikan Pekan Berikutnya)</h3>
+                        <span id="totalPastWinnersBadge" class="text-[11px] font-bold text-slate-500">0 Pemenang Terkunci</span>
+                    </div>
+                    <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                                    <th class="py-2.5 px-3 font-bold">Pekan</th>
+                                    <th class="py-2.5 px-3 font-bold">Periode Tanggal</th>
+                                    <th class="py-2.5 px-3 font-bold">Pemenang #1 (NRP)</th>
+                                    <th class="py-2.5 px-3 font-bold">Pemenang #2 (NRP)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doorprizeHistoryBody" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200/80 mt-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <div>PQE Run &amp; Walk Challenge • Periode 01 Des 2026 – 31 Jan 2027</div>
-            <div>Sumber: <span class="font-mono text-slate-700">Data Rekap Club PQE RW 2627 → Database_Valid</span></div>
+            <div class="flex items-center gap-2">
+                <span>Sumber: <span class="font-mono text-slate-700">Data Rekap Club PQE RW 2627 → Database_Valid</span></span>
+                <!-- Tombol Akses Rahasia Panitia -->
+                <button type="button" onclick="openCommitteePinModal()" title="Akses Panitia" class="p-1 rounded-md text-slate-300 hover:text-slate-600 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </button>
+            </div>
         </div>
     </footer>
+
+    <!-- Modal PIN Panitia -->
+    <div id="committeePinModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">Akses Khusus Panitia</h3>
+                <button type="button" onclick="closeCommitteePinModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
+            </div>
+            <p class="text-xs text-slate-500">Masukkan PIN panitia untuk membuka pengaturan NRP Panitia dan tombol pengundian doorprize.</p>
+            <form onsubmit="verifyCommitteePin(event)" class="space-y-3">
+                <input
+                    type="password"
+                    id="committeePinInput"
+                    placeholder="Masukkan PIN Panitia"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pqeSky-500"
+                    required
+                >
+                <div id="committeePinError" class="hidden text-xs font-semibold text-pqeRed-600">PIN salah. Silakan coba lagi.</div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeCommitteePinModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-pqeRed-600 to-pqeSky-600">Buka Akses</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <script>
         // =========================================================================
@@ -378,8 +571,30 @@
         const EVENT_START_DATE = "2026-12-01";
         const EVENT_END_DATE = "2027-01-31";
         const ITEMS_PER_PAGE = 10;
+        const DOORPRIZE_MIN_KM = 7.0;
+        const STORAGE_COMMITTEE_KEY = "pqe_doorprize_committee_nrps_v1";
+        const STORAGE_WINNERS_KEY = "pqe_doorprize_weekly_winners_v1";
 
-        // Daftar Logo Sponsor (Ganti URL 'logo' dengan link gambar logo sponsor asli Anda)
+        // PIN rahasia panitia untuk membuka panel edit NRP Panitia & tombol undian
+        const COMMITTEE_PIN = "pqe2026";
+
+        // Daftar NRP Panitia bawaan permanen (bisa ditambahkan langsung di sini atau lewat Mode Panitia)
+        const DEFAULT_COMMITTEE_NRPS = [];
+
+        // Daftar Pekan Event (Pekan 1: 01–06 Des 2026, Pekan 2–9: kelipatan 7 hari berikutnya s/d 31 Jan 2027)
+        const EVENT_WEEKS = [
+            { id: "W1", label: "Pekan 1", start: "2026-12-01", end: "2026-12-06" },
+            { id: "W2", label: "Pekan 2", start: "2026-12-07", end: "2026-12-13" },
+            { id: "W3", label: "Pekan 3", start: "2026-12-14", end: "2026-12-20" },
+            { id: "W4", label: "Pekan 4", start: "2026-12-21", end: "2026-12-27" },
+            { id: "W5", label: "Pekan 5", start: "2026-12-28", end: "2027-01-03" },
+            { id: "W6", label: "Pekan 6", start: "2027-01-04", end: "2027-01-10" },
+            { id: "W7", label: "Pekan 7", start: "2027-01-11", end: "2027-01-17" },
+            { id: "W8", label: "Pekan 8", start: "2027-01-18", end: "2027-01-24" },
+            { id: "W9", label: "Pekan 9", start: "2027-01-25", end: "2027-01-31" }
+        ];
+
+        // Daftar Logo Sponsor
         const SPONSOR_LOGOS = [
             { name: "Tahu Kahfi", logo: "TahuKahfi.png" },
             { name: "Simmon Lab", logo: "SimmonLab.png" },
@@ -394,11 +609,11 @@
 
         // Data Sample Cadangan (jika koneksi internet/API sedang offline)
         const SAMPLE_ACTIVITIES = [
-            { unique_key: "47998_2026-11-28_3.12", nrp: "47998", tgl: "2026-11-28", kategori: "WALK", jarak_km: 3.12, durasi_asli: 35.4, pace: "11:20", durasi_terhitung: 35.4, judul: "Morning Walk" },
-            { unique_key: "20522_2026-11-28_6.45", nrp: "20522", tgl: "2026-11-28", kategori: "RUN", jarak_km: 6.45, durasi_asli: 42.1, pace: "06:31", durasi_terhitung: 42.1, judul: "Afternoon Run" },
-            { unique_key: "97518_2026-11-28_7.20", nrp: "97518", tgl: "2026-11-28", kategori: "WALK", jarak_km: 7.20, durasi_asli: 75.0, pace: "10:25", durasi_terhitung: 60.0, judul: "Long Morning Walk" },
-            { unique_key: "18861_2026-11-28_6.25", nrp: "18861", tgl: "2026-11-28", kategori: "WALK", jarak_km: 6.25, durasi_asli: 59.2, pace: "09:28", durasi_terhitung: 59.2, judul: "Berjalan Pagi" },
-            { unique_key: "95350_2026-11-28_5.10", nrp: "95350", tgl: "2026-11-28", kategori: "RUN", jarak_km: 5.10, durasi_asli: 33.28, pace: "06:35", durasi_terhitung: 33.28, judul: "Outdoor Run" }
+            { unique_key: "47998_2026-12-02_8.12", nrp: "47998", tgl: "2026-12-02", kategori: "WALK", jarak_km: 8.12, durasi_asli: 55.4, pace: "09:20", durasi_terhitung: 55.4, judul: "Morning Walk" },
+            { unique_key: "20522_2026-12-03_9.45", nrp: "20522", tgl: "2026-12-03", kategori: "RUN", jarak_km: 9.45, durasi_asli: 52.1, pace: "06:31", durasi_terhitung: 52.1, judul: "Afternoon Run" },
+            { unique_key: "97518_2026-12-04_7.80", nrp: "97518", tgl: "2026-12-04", kategori: "WALK", jarak_km: 7.80, durasi_asli: 58.0, pace: "10:25", durasi_terhitung: 58.0, judul: "Long Morning Walk" },
+            { unique_key: "18861_2026-12-05_8.25", nrp: "18861", tgl: "2026-12-05", kategori: "WALK", jarak_km: 8.25, durasi_asli: 59.2, pace: "09:28", durasi_terhitung: 59.2, judul: "Berjalan Pagi" },
+            { unique_key: "95350_2026-12-06_7.50", nrp: "95350", tgl: "2026-12-06", kategori: "RUN", jarak_km: 7.50, durasi_asli: 48.28, pace: "06:35", durasi_terhitung: 48.28, judul: "Outdoor Run" }
         ];
 
         // State Aplikasi
@@ -410,6 +625,11 @@
         let currentPage = 1;
         let activeApiUrl = "";
         let isLiveMode = false;
+        let committeeNrps = new Set();
+        let weeklyWinners = {};
+        let currentEligibleCandidates = [];
+        let isDrawingAnimation = false;
+        let isCommitteeMode = false;
 
         // =========================================================================
         // NORMALISASI DATA & PERHITUNGAN JARAK PROPORSIONAL BATAS 60 MENIT/HARI
@@ -419,7 +639,6 @@
             const str = String(rawVal).trim();
             if (!str) return "";
 
-            // Format ISO: 2026-11-28 atau 2026-11-28T17:00:00.000Z
             const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
             if (isoMatch) {
                 const y = isoMatch[1];
@@ -428,7 +647,6 @@
                 return `${y}-${m}-${d}`;
             }
 
-            // Format Slash: MM/DD/YYYY (11/28/2026) atau DD/MM/YYYY (28/11/2026)
             const slashMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
             if (slashMatch) {
                 let part1 = parseInt(slashMatch[1], 10);
@@ -445,7 +663,6 @@
                 return `${y}-${m}-${d}`;
             }
 
-            // Fallback Date object parsing
             const parsed = new Date(str);
             if (!isNaN(parsed.getTime())) {
                 const y = parsed.getFullYear();
@@ -460,7 +677,6 @@
         function normalizeRecords(rawList) {
             if (!Array.isArray(rawList)) return [];
 
-            // Urutkan sementara agar akumulasi harian konsisten dengan urutan baris
             const cleaned = [];
             for (const item of rawList) {
                 const nrp = String(item.nrp || item.NRP || "").trim();
@@ -487,7 +703,6 @@
                 });
             }
 
-            // Pastikan batas 60 menit/hari diterapkan & hitung jarak_km proporsional
             const dailyMinutesUsed = new Map();
             const normalized = cleaned.map((rec) => {
                 const dayKey = `${rec.nrp}_${rec.tgl}`;
@@ -500,7 +715,6 @@
 
                 dailyMinutesUsed.set(dayKey, usedSoFar + countedDur);
 
-                // Jarak terhitung proporsional terhadap Durasi_Terhitung / Durasi_Asli
                 let countedDist = 0;
                 if (rec.durasi_asli > 0) {
                     countedDist = rec.jarak_asli * (countedDur / rec.durasi_asli);
@@ -522,7 +736,6 @@
                 };
             });
 
-            // Urutkan terbaru ke terlama untuk tampilan riwayat
             normalized.sort((a, b) => b.tgl.localeCompare(a.tgl));
             return normalized;
         }
@@ -572,7 +785,6 @@
                     entry.sessions += 1;
                 }
 
-                // Kategori Konsisten (Gabungan RUN + WALK berdasarkan Durasi Terhitung & Hari Aktif min. 1 km/hari)
                 if (!consMap.has(r.nrp)) {
                     consMap.set(r.nrp, { nrp: r.nrp, jarak: 0, durasi: 0, days: new Set(), sessions: 0 });
                 }
@@ -582,7 +794,7 @@
                 cEntry.sessions += 1;
             }
 
-            // Hitung Hari Aktif Konsisten hanya untuk tanggal dengan akumulasi jarak >= 1 km
+            // Hari Aktif Konsisten dihitung jika akumulasi jarak >= 1 km/hari
             for (const [dayKey, totalDayKm] of dailyDistByNrp.entries()) {
                 if (totalDayKm >= 1) {
                     const sepIdx = dayKey.indexOf("_");
@@ -606,24 +818,20 @@
                 .map(x => ({ ...x, activeDays: x.days.size }))
                 .sort((a, b) => (b.activeDays - a.activeDays) || (b.durasi - a.durasi) || (b.jarak - a.jarak));
 
-            // Update KPI Cards
             document.getElementById("statParticipants").textContent = uniqueNrps.size.toLocaleString("id-ID");
             document.getElementById("statRunKm").textContent = `${totalRunKm.toFixed(2)} km`;
             document.getElementById("statWalkKm").textContent = `${totalWalkKm.toFixed(2)} km`;
             document.getElementById("statTotalMin").textContent = `${Math.round(totalCountedMin).toLocaleString("id-ID")} mnt`;
 
-            // Update Tab Badges
             document.getElementById("badgeCountRun").textContent = runLeaderboard.length;
             document.getElementById("badgeCountWalk").textContent = walkLeaderboard.length;
             document.getElementById("badgeCountCons").textContent = consistentLeaderboard.length;
 
-            // Update Datalist NRP untuk pencarian cepat
             const sortedNrps = Array.from(uniqueNrps).sort();
             document.getElementById("nrpOptions").innerHTML = sortedNrps
                 .map(nrp => `<option value="${nrp}">`)
                 .join("");
 
-            // Set default tanggal lookup ke tanggal aktivitas terbaru jika belum diisi
             const dateInput = document.getElementById("lookupDate");
             if (!dateInput.value && records.length > 0) {
                 dateInput.value = records[0].tgl;
@@ -631,6 +839,7 @@
 
             currentPage = 1;
             renderActiveLeaderboard();
+            refreshDoorprizePool();
         }
 
         // =========================================================================
@@ -648,7 +857,6 @@
             const desc = document.getElementById("leaderboardDesc");
             const subtitle = document.getElementById("activeTabSubtitle");
 
-            // Reset style tombol tab
             btnRun.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-pqeRed-50";
             btnWalk.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-pqeSky-50";
             btnCons.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
@@ -766,7 +974,6 @@
                 }).join("");
             }
 
-            // Update Pagination Controls
             document.getElementById("paginationInfo").textContent = totalItems === 0
                 ? "Menampilkan 0 peserta"
                 : `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalItems} peserta`;
@@ -900,6 +1107,367 @@
         }
 
         // =========================================================================
+        // FITUR PENGUNDIAN DOORPRIZE MINGGUAN (MIN 7 KM, NON-PANITIA, ANTI-REPEAT)
+        // =========================================================================
+        function loadDoorprizeStorage() {
+            const combined = new Set(DEFAULT_COMMITTEE_NRPS.map(x => String(x).trim()).filter(Boolean));
+            try {
+                const savedComm = JSON.parse(localStorage.getItem(STORAGE_COMMITTEE_KEY) || "[]");
+                if (Array.isArray(savedComm)) {
+                    savedComm.forEach(x => {
+                        const val = String(x).trim();
+                        if (val) combined.add(val);
+                    });
+                }
+            } catch (_) {}
+            committeeNrps = combined;
+
+            try {
+                const savedWin = JSON.parse(localStorage.getItem(STORAGE_WINNERS_KEY) || "{}");
+                if (savedWin && typeof savedWin === "object") {
+                    weeklyWinners = savedWin;
+                }
+            } catch (_) {
+                weeklyWinners = {};
+            }
+
+            renderCommitteeTags();
+        }
+
+        function persistDoorprizeStorage() {
+            localStorage.setItem(STORAGE_COMMITTEE_KEY, JSON.stringify(Array.from(committeeNrps)));
+            localStorage.setItem(STORAGE_WINNERS_KEY, JSON.stringify(weeklyWinners));
+        }
+
+        function openCommitteePinModal() {
+            if (isCommitteeMode) {
+                toggleCommitteePanel();
+                return;
+            }
+            const modal = document.getElementById("committeePinModal");
+            const input = document.getElementById("committeePinInput");
+            const err = document.getElementById("committeePinError");
+            input.value = "";
+            err.classList.add("hidden");
+            modal.classList.remove("hidden");
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeCommitteePinModal() {
+            document.getElementById("committeePinModal").classList.add("hidden");
+        }
+
+        function verifyCommitteePin(e) {
+            if (e) e.preventDefault();
+            const entered = document.getElementById("committeePinInput").value.trim();
+            if (entered !== COMMITTEE_PIN) {
+                document.getElementById("committeePinError").classList.remove("hidden");
+                return;
+            }
+            closeCommitteePinModal();
+            setCommitteeMode(true);
+            document.getElementById("committeeEditPanel").classList.remove("hidden");
+            document.getElementById("committeeNrpInput").value = Array.from(committeeNrps).join(", ");
+            document.getElementById("doorprizeSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function setCommitteeMode(active) {
+            isCommitteeMode = active;
+            document.getElementById("btnOpenCommitteePanel").classList.toggle("hidden", !active);
+            document.getElementById("btnDrawDoorprize").classList.toggle("hidden", !active);
+            if (!active) {
+                document.getElementById("committeeEditPanel").classList.add("hidden");
+            }
+            refreshDoorprizePool();
+        }
+
+        function lockCommitteeMode() {
+            setCommitteeMode(false);
+        }
+
+        function initDoorprizeWeekSelector() {
+            const select = document.getElementById("doorprizeWeekSelect");
+            if (!select) return;
+
+            select.innerHTML = EVENT_WEEKS.map(w => `
+                <option value="${w.id}">${w.label} (${formatDateIndo(w.start)} – ${formatDateIndo(w.end)})</option>
+            `).join("");
+
+            const todayIso = new Date().toISOString().slice(0, 10);
+            const currentWeek = EVENT_WEEKS.find(w => todayIso >= w.start && todayIso <= w.end);
+            if (currentWeek) {
+                select.value = currentWeek.id;
+            }
+        }
+
+        function toggleCommitteePanel() {
+            if (!isCommitteeMode) {
+                openCommitteePinModal();
+                return;
+            }
+            const panel = document.getElementById("committeeEditPanel");
+            panel.classList.toggle("hidden");
+            if (!panel.classList.contains("hidden")) {
+                document.getElementById("committeeNrpInput").value = Array.from(committeeNrps).join(", ");
+            }
+        }
+
+        function saveAndHideCommitteeNrps() {
+            const raw = document.getElementById("committeeNrpInput").value || "";
+            const parsed = raw
+                .split(/[\s,;]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            committeeNrps = new Set(parsed);
+            persistDoorprizeStorage();
+            renderCommitteeTags();
+            setCommitteeMode(false);
+        }
+
+        function removeCommitteeNrp(nrp) {
+            committeeNrps.delete(nrp);
+            document.getElementById("committeeNrpInput").value = Array.from(committeeNrps).join(", ");
+            persistDoorprizeStorage();
+            renderCommitteeTags();
+            refreshDoorprizePool();
+        }
+
+        function renderCommitteeTags() {
+            document.getElementById("committeeCountBadge").textContent = committeeNrps.size;
+            const container = document.getElementById("committeeTagList");
+            if (!container) return;
+
+            if (committeeNrps.size === 0) {
+                container.innerHTML = `<span class="text-[11px] text-amber-800/80 italic">Belum ada NRP panitia yang dikecualikan.</span>`;
+                return;
+            }
+
+            container.innerHTML = Array.from(committeeNrps).sort().map(nrp => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-xs font-mono font-bold text-amber-950">
+                    <span>${escapeHtml(nrp)}</span>
+                    <button type="button" onclick="removeCommitteeNrp('${escapeHtml(nrp)}')" class="text-amber-600 hover:text-pqeRed-600 font-black">&times;</button>
+                </span>
+            `).join("");
+        }
+
+        function toggleEligibleListModal() {
+            const box = document.getElementById("eligibleListBox");
+            if (box) box.classList.toggle("hidden");
+        }
+
+        function getLockedWinnersSet(excludeWeekId = null) {
+            const locked = new Set();
+            for (const [wId, list] of Object.entries(weeklyWinners)) {
+                if (wId === excludeWeekId) continue;
+                if (Array.isArray(list)) {
+                    list.forEach(item => {
+                        if (item && item.nrp) locked.add(String(item.nrp).trim());
+                    });
+                }
+            }
+            return locked;
+        }
+
+        function refreshDoorprizePool() {
+            const select = document.getElementById("doorprizeWeekSelect");
+            if (!select || !select.value) return;
+            const weekId = select.value;
+            const weekObj = EVENT_WEEKS.find(w => w.id === weekId) || EVENT_WEEKS[0];
+
+            const lockedWinners = getLockedWinnersSet(weekId);
+            const weeklyStats = new Map();
+
+            for (const r of allActivities) {
+                if (r.tgl < weekObj.start || r.tgl > weekObj.end) continue;
+                if (!weeklyStats.has(r.nrp)) {
+                    weeklyStats.set(r.nrp, { nrp: r.nrp, km: 0, durasi: 0 });
+                }
+                const entry = weeklyStats.get(r.nrp);
+                entry.km += r.jarak_km;
+                entry.durasi += r.durasi_terhitung;
+            }
+
+            // Semua peserta >= 7 km (kecuali pemenang pekan sebelumnya) tetap tampil di angka & daftar kandidat
+            const visibleCandidates = Array.from(weeklyStats.values())
+                .filter(p => p.km >= DOORPRIZE_MIN_KM && !lockedWinners.has(p.nrp))
+                .sort((a, b) => b.km - a.km);
+
+            // Pool undian aktual di balik layar mengecualikan NRP Panitia
+            currentEligibleCandidates = visibleCandidates.filter(p => !committeeNrps.has(p.nrp));
+
+            document.getElementById("eligibleCountText").textContent = `${visibleCandidates.length} Peserta`;
+            document.getElementById("drawStageTitle").textContent = `Pemenang Doorprize — ${weekObj.label} (${formatDateIndo(weekObj.start)} – ${formatDateIndo(weekObj.end)})`;
+
+            const chipsContainer = document.getElementById("eligibleChipsContainer");
+            if (chipsContainer) {
+                chipsContainer.innerHTML = visibleCandidates.length === 0
+                    ? `<span class="text-xs text-slate-400">Belum ada kandidat yang mencapai minimal 7.00 km pada ${weekObj.label}.</span>`
+                    : visibleCandidates.map(c => `
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
+                            <strong class="font-mono text-slate-900">${escapeHtml(c.nrp)}</strong> • ${c.km.toFixed(2)} km
+                        </span>
+                    `).join("");
+            }
+
+            const existingWinners = Array.isArray(weeklyWinners[weekId]) ? weeklyWinners[weekId] : [];
+            const btnDraw = document.getElementById("btnDrawDoorprize");
+            const btnResetWeek = document.getElementById("btnResetWeekWinner");
+            const statusBadge = document.getElementById("drawStatusBadge");
+            const recBox = document.getElementById("drawRecordingBox");
+
+            if (existingWinners.length > 0) {
+                renderWinnerSlot(1, existingWinners[0], true);
+                renderWinnerSlot(2, existingWinners[1], true);
+                btnDraw.disabled = true;
+                btnDraw.textContent = "Sudah Diundi";
+                btnResetWeek.classList.toggle("hidden", !isCommitteeMode);
+                statusBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800";
+                statusBadge.textContent = "Selesai Diundi";
+
+                if (recBox) {
+                    recBox.classList.remove("hidden");
+                    const drawnTime = existingWinners[0].drawnAt || "-";
+                    const poolCount = existingWinners[0].poolTotal || visibleCandidates.length;
+                    document.getElementById("drawRecordingTimestamp").textContent = drawnTime;
+                    document.getElementById("drawRecordingDetail").innerHTML = `Pengundian <strong>${escapeHtml(weekObj.label)}</strong> dari <strong>${poolCount} kandidat</strong> (&ge; 7.00 km) menghasilkan Pemenang #1: <strong class="font-mono text-amber-300">${escapeHtml(existingWinners[0].nrp)}</strong> (${Number(existingWinners[0].km).toFixed(2)} km) dan Pemenang #2: <strong class="font-mono text-amber-300">${escapeHtml(existingWinners[1].nrp)}</strong> (${Number(existingWinners[1].km).toFixed(2)} km).`;
+                }
+            } else {
+                renderWinnerSlot(1, null, false);
+                renderWinnerSlot(2, null, false);
+                btnDraw.disabled = currentEligibleCandidates.length < 2;
+                btnDraw.textContent = "Undi 2 Pemenang";
+                btnResetWeek.classList.add("hidden");
+                statusBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700";
+                statusBadge.textContent = currentEligibleCandidates.length < 2 ? "Kandidat < 2 Orang" : "Siap Diundi";
+                if (recBox) recBox.classList.add("hidden");
+            }
+
+            renderDoorprizeHistoryTable();
+        }
+
+        function renderWinnerSlot(slotNum, winnerObj, finalized) {
+            const box = document.getElementById(`winnerSlot${slotNum}`);
+            const nrpEl = document.getElementById(`winnerSlot${slotNum}Nrp`);
+            const metaEl = document.getElementById(`winnerSlot${slotNum}Meta`);
+            if (!box || !nrpEl || !metaEl) return;
+
+            if (winnerObj && finalized) {
+                box.className = "rounded-2xl border-2 border-emerald-400 bg-gradient-to-br from-emerald-50 to-white p-4 text-center shadow-sm transition";
+                nrpEl.className = "text-2xl sm:text-3xl font-black text-emerald-700 tracking-wider my-1 font-mono";
+                nrpEl.textContent = winnerObj.nrp;
+                metaEl.className = "text-xs font-bold text-emerald-800";
+                metaEl.textContent = `Capaian Pekan: ${Number(winnerObj.km).toFixed(2)} km (${Number(winnerObj.durasi).toFixed(1)} mnt)`;
+            } else if (winnerObj && !finalized) {
+                box.className = "rounded-2xl border-2 border-pqeSky-400 bg-pqeSky-50/60 p-4 text-center transition";
+                nrpEl.className = "text-2xl sm:text-3xl font-black text-pqeSky-700 tracking-wider my-1 font-mono";
+                nrpEl.textContent = winnerObj.nrp;
+                metaEl.className = "text-xs font-semibold text-pqeSky-700";
+                metaEl.textContent = "Mengacak kandidat...";
+            } else {
+                box.className = "rounded-2xl border-2 border-dashed border-slate-300 bg-white p-4 text-center transition";
+                nrpEl.className = "text-2xl sm:text-3xl font-black text-slate-300 tracking-wider my-1";
+                nrpEl.textContent = "-----";
+                metaEl.className = "text-xs font-medium text-slate-400";
+                metaEl.textContent = "Menunggu pengundian";
+            }
+        }
+
+        function startDoorprizeDraw() {
+            if (!isCommitteeMode || isDrawingAnimation) return;
+            const weekId = document.getElementById("doorprizeWeekSelect").value;
+            if (!weekId || currentEligibleCandidates.length < 2) return;
+
+            isDrawingAnimation = true;
+            const btnDraw = document.getElementById("btnDrawDoorprize");
+            const statusBadge = document.getElementById("drawStatusBadge");
+            btnDraw.disabled = true;
+            btnDraw.textContent = "Mengundi...";
+            statusBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 animate-pulse";
+            statusBadge.textContent = "Lucky 7 Berputar...";
+
+            // Acak pemenang akhir di awal agar tahap 1 & tahap 2 mengunci masing-masing pemenang secara berurutan
+            const poolCopy = [...currentEligibleCandidates];
+            for (let i = poolCopy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [poolCopy[i], poolCopy[j]] = [poolCopy[j], poolCopy[i]];
+            }
+            const winner1 = poolCopy[0];
+            const winner2 = poolCopy[1];
+
+            let ticks = 0;
+            const lockSlot1Tick = 18;
+            const lockSlot2Tick = 34;
+
+            const interval = setInterval(() => {
+                ticks++;
+
+                if (ticks < lockSlot1Tick) {
+                    const idx1 = Math.floor(Math.random() * currentEligibleCandidates.length);
+                    renderWinnerSlot(1, currentEligibleCandidates[idx1], false);
+                } else if (ticks === lockSlot1Tick) {
+                    renderWinnerSlot(1, winner1, true);
+                }
+
+                if (ticks < lockSlot2Tick) {
+                    const idx2 = Math.floor(Math.random() * currentEligibleCandidates.length);
+                    renderWinnerSlot(2, currentEligibleCandidates[idx2], false);
+                } else {
+                    clearInterval(interval);
+                    const now = new Date();
+                    const drawnAt = `${formatDateIndo(now.toISOString().slice(0, 10))} • ${formatWibTime(now.toISOString())}`;
+                    const visibleTotalText = document.getElementById("eligibleCountText").textContent;
+                    const visibleTotal = parseInt(visibleTotalText, 10) || currentEligibleCandidates.length;
+
+                    weeklyWinners[weekId] = [
+                        { nrp: winner1.nrp, km: winner1.km, durasi: winner1.durasi, drawnAt, poolTotal: visibleTotal },
+                        { nrp: winner2.nrp, km: winner2.km, durasi: winner2.durasi, drawnAt, poolTotal: visibleTotal }
+                    ];
+                    persistDoorprizeStorage();
+                    isDrawingAnimation = false;
+                    refreshDoorprizePool();
+                }
+            }, 75);
+        }
+
+        function resetSelectedWeekWinners() {
+            if (!isCommitteeMode) return;
+            const weekId = document.getElementById("doorprizeWeekSelect").value;
+            if (!weekId || !weeklyWinners[weekId]) return;
+            delete weeklyWinners[weekId];
+            persistDoorprizeStorage();
+            refreshDoorprizePool();
+        }
+
+        function renderDoorprizeHistoryTable() {
+            const tbody = document.getElementById("doorprizeHistoryBody");
+            const badge = document.getElementById("totalPastWinnersBadge");
+            if (!tbody) return;
+
+            const allLocked = getLockedWinnersSet(null);
+            if (badge) badge.textContent = `${allLocked.size} Pemenang Terkunci`;
+
+            tbody.innerHTML = EVENT_WEEKS.map(w => {
+                const winList = Array.isArray(weeklyWinners[w.id]) ? weeklyWinners[w.id] : [];
+                const w1 = winList[0]
+                    ? `<span class="font-mono font-extrabold text-emerald-700">${escapeHtml(winList[0].nrp)}</span> <span class="text-[11px] text-slate-400">(${Number(winList[0].km).toFixed(2)} km)</span>`
+                    : `<span class="text-slate-300">-</span>`;
+                const w2 = winList[1]
+                    ? `<span class="font-mono font-extrabold text-emerald-700">${escapeHtml(winList[1].nrp)}</span> <span class="text-[11px] text-slate-400">(${Number(winList[1].km).toFixed(2)} km)</span>`
+                    : `<span class="text-slate-300">-</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-extrabold text-slate-800">${w.label}</td>
+                        <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${formatDateIndo(w.start)} – ${formatDateIndo(w.end)}</td>
+                        <td class="py-2.5 px-3">${w1}</td>
+                        <td class="py-2.5 px-3">${w2}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // =========================================================================
         // KONEKSI KE GOOGLE APPS SCRIPT / GOOGLE SHEETS
         // =========================================================================
         function formatWibTime(isoString) {
@@ -918,7 +1486,7 @@
             const timeEl = document.getElementById("lastSyncTime");
 
             if (live) {
-                badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
                 dot.className = "w-2 h-2 rounded-full bg-emerald-500";
                 text.textContent = label || "Live: Google Sheets";
                 if (syncTimeText) {
@@ -928,7 +1496,7 @@
                     timeEl.classList.add("hidden");
                 }
             } else {
-                badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200";
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200";
                 dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
                 text.textContent = label || "Mode Data Sample";
                 timeEl.classList.add("hidden");
@@ -1000,16 +1568,15 @@
             const track = document.getElementById("sponsorTrack");
             if (!track || !Array.isArray(SPONSOR_LOGOS) || SPONSOR_LOGOS.length === 0) return;
 
-            // Gandakan daftar 2x agar animasi loop berjalan mulus tanpa jeda kosong
             const loopItems = [...SPONSOR_LOGOS, ...SPONSOR_LOGOS];
             track.innerHTML = loopItems.map(item => `
-                <div class="flex items-center justify-center px-6 sm:px-9">
+                <div class="flex items-center justify-center px-6 sm:px-10">
                     <img
                         src="${escapeHtml(item.logo)}"
                         alt="${escapeHtml(item.name)}"
                         title="${escapeHtml(item.name)}"
-                        onerror="this.onerror=null;this.src='https://placehold.co/150x56/f1f5f9/475569?text=SPONSOR';"
-                        class="h-14 sm:h-20 w-auto max-w-[230px] object-contain rounded-lg transition duration-200 hover:scale-105"
+                        onerror="this.onerror=null;this.src='https://placehold.co/150x50/f1f5f9/475569?text=SPONSOR';"
+                        class="h-14 sm:h-20 w-auto max-w-[240px] object-contain rounded-xl transition duration-200 hover:scale-105"
                     >
                 </div>
             `).join("");
@@ -1020,6 +1587,8 @@
         // =========================================================================
         window.addEventListener("DOMContentLoaded", () => {
             renderSponsorBanner();
+            loadDoorprizeStorage();
+            initDoorprizeWeekSelector();
             if (DEFAULT_API_URL) {
                 fetchLiveSheetData(DEFAULT_API_URL);
             } else {
