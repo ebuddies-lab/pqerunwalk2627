@@ -384,13 +384,19 @@
             <div id="committeeEditPanel" class="hidden bg-amber-50/90 border-b border-amber-200/90 p-4 sm:p-5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">Mode Panitia — Daftar NRP Dikecualikan dari Undian</h3>
-                        <p class="text-[11px] text-amber-800">Masukkan NRP panitia (pisahkan dengan koma/spasi). Setelah disimpan, panel otomatis disembunyikan dari layar.</p>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">Mode Panitia — Daftar NRP Dikecualikan &amp; Sinkronisasi Publik</h3>
+                        <p class="text-[11px] text-amber-800">Masukkan NRP panitia (pisahkan dengan koma/spasi). Agar pemenang tampil di semua HP peserta, salin kode konfigurasi lalu tempel di GitHub.</p>
                     </div>
-                    <button type="button" onclick="lockCommitteeMode()" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-xs font-extrabold text-amber-950 transition">
-                        Kunci &amp; Sembunyikan
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="copyDoorprizeConfigForGithub()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-extrabold text-white transition">
+                            Salin Kode untuk GitHub
+                        </button>
+                        <button type="button" onclick="lockCommitteeMode()" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-xs font-extrabold text-amber-950 transition">
+                            Kunci &amp; Sembunyikan
+                        </button>
+                    </div>
                 </div>
+                <div id="copyConfigStatus" class="hidden text-[11px] font-bold text-emerald-800 bg-emerald-100/90 border border-emerald-300 rounded-lg px-3 py-1.5"></div>
 
                 <div class="flex flex-col sm:flex-row gap-2.5">
                     <textarea
@@ -580,6 +586,15 @@
 
         // Daftar NRP Panitia bawaan permanen (bisa ditambahkan langsung di sini atau lewat Mode Panitia)
         const DEFAULT_COMMITTEE_NRPS = [];
+
+        // Hasil Pemenang Doorprize Permanen (Tempel hasil dari tombol "Salin Kode untuk GitHub" agar tampil di semua HP)
+        const CONFIRMED_WEEKLY_WINNERS = {
+            // Contoh:
+            // "W1": [
+            //     { nrp: "12345", km: 12.40, durasi: 95.0, drawnAt: "07 Des 2026 • 20:05 WIB", poolTotal: 33 },
+            //     { nrp: "67890", km: 10.15, durasi: 82.5, drawnAt: "07 Des 2026 • 20:05 WIB", poolTotal: 33 }
+            // ]
+        };
 
         // Daftar Pekan Event (Pekan 1: 01–06 Des 2026, Pekan 2–9: kelipatan 7 hari berikutnya s/d 31 Jan 2027)
         const EVENT_WEEKS = [
@@ -1122,62 +1137,80 @@
             } catch (_) {}
             committeeNrps = combined;
 
+            // Gabungkan pemenang permanen dari kode + localStorage browser lokal
+            const mergedWinners = JSON.parse(JSON.stringify(CONFIRMED_WEEKLY_WINNERS || {}));
             try {
                 const savedWin = JSON.parse(localStorage.getItem(STORAGE_WINNERS_KEY) || "{}");
                 if (savedWin && typeof savedWin === "object") {
-                    weeklyWinners = savedWin;
+                    for (const [wId, list] of Object.entries(savedWin)) {
+                        if (Array.isArray(list) && list.length > 0) {
+                            mergedWinners[wId] = list;
+                        }
+                    }
                 }
-            } catch (_) {
-                weeklyWinners = {};
-            }
+            } catch (_) {}
+            weeklyWinners = mergedWinners;
 
             renderCommitteeTags();
         }
 
         function persistDoorprizeStorage() {
-            localStorage.setItem(STORAGE_COMMITTEE_KEY, JSON.stringify(Array.from(committeeNrps)));
-            localStorage.setItem(STORAGE_WINNERS_KEY, JSON.stringify(weeklyWinners));
+            try {
+                localStorage.setItem(STORAGE_COMMITTEE_KEY, JSON.stringify(Array.from(committeeNrps)));
+                localStorage.setItem(STORAGE_WINNERS_KEY, JSON.stringify(weeklyWinners));
+            } catch (_) {}
         }
 
         function openCommitteePinModal() {
-            if (isCommitteeMode) {
-                toggleCommitteePanel();
-                return;
-            }
             const modal = document.getElementById("committeePinModal");
             const input = document.getElementById("committeePinInput");
-            const err = document.getElementById("committeePinError");
-            input.value = "";
-            err.classList.add("hidden");
+            const errEl = document.getElementById("committeePinError");
+            if (!modal) return;
             modal.classList.remove("hidden");
-            setTimeout(() => input.focus(), 50);
+            if (errEl) errEl.classList.add("hidden");
+            if (input) {
+                input.value = "";
+                setTimeout(() => input.focus(), 50);
+            }
         }
 
         function closeCommitteePinModal() {
-            document.getElementById("committeePinModal").classList.add("hidden");
+            const modal = document.getElementById("committeePinModal");
+            if (modal) modal.classList.add("hidden");
         }
 
         function verifyCommitteePin(e) {
             if (e) e.preventDefault();
-            const entered = document.getElementById("committeePinInput").value.trim();
-            if (entered !== COMMITTEE_PIN) {
-                document.getElementById("committeePinError").classList.remove("hidden");
-                return;
+            const input = document.getElementById("committeePinInput");
+            const errEl = document.getElementById("committeePinError");
+            if (!input) return;
+
+            if (input.value.trim() === COMMITTEE_PIN) {
+                closeCommitteePinModal();
+                setCommitteeMode(true);
+                const sec = document.getElementById("doorprizeSection");
+                if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else if (errEl) {
+                errEl.classList.remove("hidden");
             }
-            closeCommitteePinModal();
-            setCommitteeMode(true);
-            document.getElementById("committeeEditPanel").classList.remove("hidden");
-            document.getElementById("committeeNrpInput").value = Array.from(committeeNrps).join(", ");
-            document.getElementById("doorprizeSection").scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
         function setCommitteeMode(active) {
-            isCommitteeMode = active;
-            document.getElementById("btnOpenCommitteePanel").classList.toggle("hidden", !active);
-            document.getElementById("btnDrawDoorprize").classList.toggle("hidden", !active);
-            if (!active) {
-                document.getElementById("committeeEditPanel").classList.add("hidden");
+            isCommitteeMode = Boolean(active);
+            const btnEdit = document.getElementById("btnOpenCommitteePanel");
+            const editPanel = document.getElementById("committeeEditPanel");
+            const btnDraw = document.getElementById("btnDrawDoorprize");
+            const statusEl = document.getElementById("copyConfigStatus");
+
+            if (btnEdit) btnEdit.classList.toggle("hidden", !isCommitteeMode);
+            if (btnDraw) btnDraw.classList.toggle("hidden", !isCommitteeMode);
+            if (editPanel) {
+                editPanel.classList.toggle("hidden", !isCommitteeMode);
+                if (isCommitteeMode) {
+                    document.getElementById("committeeNrpInput").value = Array.from(committeeNrps).join(", ");
+                }
             }
+            if (statusEl) statusEl.classList.add("hidden");
             refreshDoorprizePool();
         }
 
@@ -1197,6 +1230,26 @@
             const currentWeek = EVENT_WEEKS.find(w => todayIso >= w.start && todayIso <= w.end);
             if (currentWeek) {
                 select.value = currentWeek.id;
+            }
+            refreshDoorprizePool();
+        }
+
+        function copyDoorprizeConfigForGithub() {
+            const commStr = JSON.stringify(Array.from(committeeNrps));
+            const winStr = JSON.stringify(weeklyWinners, null, 8);
+            const snippet = `const DEFAULT_COMMITTEE_NRPS = ${commStr};\n\nconst CONFIRMED_WEEKLY_WINNERS = ${winStr};`;
+
+            const tempArea = document.createElement("textarea");
+            tempArea.value = snippet;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempArea);
+
+            const statusEl = document.getElementById("copyConfigStatus");
+            if (statusEl) {
+                statusEl.textContent = "Kode berhasil disalin! Silakan paste untuk menggantikan DEFAULT_COMMITTEE_NRPS & CONFIRMED_WEEKLY_WINNERS di index.html GitHub.";
+                statusEl.classList.remove("hidden");
             }
         }
 
