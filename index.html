@@ -132,7 +132,7 @@
             <div class="w-full lg:flex-1 min-w-0 flex flex-col gap-1">
                 <div class="flex items-center justify-between px-1">
                     <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
-                        Official Sponsors
+                        Official Sponsors <span class="font-medium normal-case text-slate-400">(Klik logo untuk lihat produk &amp; sosmed)</span>
                     </span>
                 </div>
                 <div class="sponsor-wrapper relative w-full overflow-hidden bg-slate-50/70 rounded-2xl border border-slate-200/70 py-2.5 px-2">
@@ -567,6 +567,47 @@
         </div>
     </div>
 
+    <!-- Modal Pop-up Produk & Sosmed Sponsor -->
+    <div id="sponsorProductModal" onclick="handleSponsorModalBackdrop(event)" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+            <!-- Header Modal Sponsor -->
+            <div class="px-5 py-3.5 bg-gradient-to-r from-pqeRed-600 via-slate-900 to-pqeSky-600 text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img id="sponsorModalLogo" src="" alt="Logo Sponsor" class="w-9 h-9 rounded-xl bg-white p-1 object-contain flex-shrink-0">
+                    <div class="min-w-0">
+                        <span class="block text-[9px] font-extrabold uppercase tracking-widest text-amber-300">Official Sponsor</span>
+                        <h3 id="sponsorModalName" class="text-sm sm:text-base font-extrabold truncate">Nama Sponsor</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSponsorModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-lg leading-none transition">&times;</button>
+            </div>
+
+            <!-- Media Produk (Gambar atau Video) -->
+            <div id="sponsorModalMediaWrapper" class="bg-slate-950 flex items-center justify-center max-h-[340px] overflow-hidden"></div>
+
+            <!-- Deskripsi & Tombol Link Sosmed -->
+            <div class="p-5 space-y-4">
+                <p id="sponsorModalDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <a
+                        id="sponsorModalSocialLink"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="flex-1 py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-gradient-to-r from-pink-600 via-rose-600 to-amber-500 hover:opacity-95 transition shadow-sm flex items-center justify-center gap-2"
+                    >
+                        <span id="sponsorModalSocialIcon" class="flex-shrink-0"></span>
+                        <span id="sponsorModalSocialLabel">Kunjungi Instagram</span>
+                    </a>
+                    <button type="button" onclick="closeSponsorModal()" class="py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // =========================================================================
         // KONFIGURASI UTAMA (URL Web App /exec sudah tertanam permanen)
@@ -620,18 +661,114 @@
             { id: "W9", label: "Pekan 9", start: "2027-01-25", end: "2027-01-31" }
         ];
 
-        // Daftar Logo Sponsor
+        // Daftar Logo Sponsor + Media Produk (Gambar/Video) & Kontak/Sosmed (IG / WA / Kosong)
+        // Panduan pengisian:
+        // - mediaType : "image" (foto .jpg/.png/.jpeg) atau "video" (video .mp4)
+        // - mediaSrc  : nama file foto/video produk yang di-upload ke GitHub
+        // - socialType: "instagram" | "whatsapp" | "none" (otomatis ubah warna & ikon tombol)
+        // - socialUrl : isi link IG ("https://instagram.com/...") atau link WA ("https://wa.me/62812xxx"),
+        //               atau kosongkan ("") jika sponsor hanya menampilkan gambar/video produk saja!
         const SPONSOR_LOGOS = [
-            { name: "Tahu Kahfi", logo: "TahuKahfi.png" },
-            { name: "Simmon Lab", logo: "SimmonLab.png" },
-            { name: "Kedai Berkah Aji", logo: "KedaiAji.png" },
-            { name: "Snack Utep", logo: "UtepSnack.jpeg" },
-            { name: "Yukids Clothes", logo: "YukidsClothes.png" },
-            { name: "Kyodo 7.0", logo: "Logo Kyodo 7.0.png" },
-            { name: "Edelweiss Family Camper", logo: "Edelweiss.jpeg" },
-            { name: "PQE Trekking", logo: "PQETrekking.jpeg" },
-            { name: "Air Media", logo: "AirMedia.png" },
-            { name: "Rinjani's Cake", logo: "RinjanisCake.jpeg" }
+            {
+                name: "Tahu Kahfi",
+                logo: "TahuKahfi.png",
+                mediaType: "image",
+                mediaSrc: "TahuKahfi.png",
+                description: "Tahu Kahfi — Camilan tahu renyah & gurih cocok untuk teman pemulihan setelah lari maupun jalan santai!",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            },
+            {
+                name: "Simmon Lab",
+                logo: "SimmonLab.png",
+                mediaType: "image",
+                mediaSrc: "SimmonLab.png",
+                description: "Simmon Lab — Mendukung penuh semangat hidup sehat dan kebugaran seluruh peserta PQE Run & Walk Challenge.",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            },
+            {
+                name: "Kedai Berkah Aji",
+                logo: "KedaiAji.png",
+                mediaType: "image",
+                mediaSrc: "KedaiAji.png",
+                description: "Kedai Berkah Aji — Sajian kuliner nikmat dan minuman segar untuk mengembalikan energi setelah olahraga.",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            },
+            {
+                name: "Snack Utep",
+                logo: "UtepSnack.jpeg",
+                mediaType: "image",
+                mediaSrc: "UtepSnack.jpeg",
+                description: "Utep's Snack — Aneka camilan renyah favorit keluarga dengan berbagai varian rasa spesial.",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            },
+            {
+                name: "Yukids Clothes",
+                logo: "YukidsClothes.png",
+                mediaType: "image",
+                mediaSrc: "YukidsClothes.png",
+                description: "Yukids Clothes — Koleksi pakaian anak berkualitas, nyaman dipakai sehari-hari dengan desain kekinian.",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            },
+            {
+                name: "Kyodo 7.0",
+                logo: "Logo Kyodo 7.0.png",
+                mediaType: "image",
+                mediaSrc: "Logo Kyodo 7.0.png",
+                description: "Kyodo 7.0 — Official partner PQE Run & Walk Challenge 2026–2027.",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            },
+            {
+                name: "Edelweiss Family Camper",
+                logo: "Edelweiss.jpeg",
+                mediaType: "image",
+                mediaSrc: "Edelweiss.jpeg",
+                description: "Edelweiss Family Campers — Perlengkapan dan pengalaman berkemah seru bersama keluarga di alam terbuka.",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            },
+            {
+                name: "PQE Trekking",
+                logo: "PQETrekking.jpeg",
+                mediaType: "image",
+                mediaSrc: "PQETrekking.jpeg",
+                description: "PQE Trekking — Komunitas jelajah alam dan pendakian sehat untuk menjaga stamina dan kebersamaan.",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            },
+            {
+                name: "Air Media",
+                logo: "AirMedia.png",
+                mediaType: "image",
+                mediaSrc: "AirMedia.png",
+                description: "Air Media — Solusi kreatif media dan dokumentasi digital terpercaya.",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            },
+            {
+                name: "Rinjani's Cake",
+                logo: "RinjanisCake.jpeg",
+                mediaType: "image",
+                mediaSrc: "RinjanisCake.jpeg",
+                description: "Rinjani's Cake — Aneka kue homemade lembut dan manis untuk berbagai acara spesial Anda.",
+                socialType: "none",
+                socialLabel: "",
+                socialUrl: ""
+            }
         ];
 
         // Data Sample Cadangan (jika koneksi internet/API sedang offline)
@@ -1629,22 +1766,111 @@
                 .replace(/"/g, "&quot;");
         }
 
+        // =========================================================================
+        // RENDER BANNER SPONSOR & POP-UP PRODUK / SOSMED SPONSOR
+        // =========================================================================
         function renderSponsorBanner() {
             const track = document.getElementById("sponsorTrack");
             if (!track || !Array.isArray(SPONSOR_LOGOS) || SPONSOR_LOGOS.length === 0) return;
 
-            const loopItems = [...SPONSOR_LOGOS, ...SPONSOR_LOGOS];
+            const indexedSponsors = SPONSOR_LOGOS.map((item, idx) => ({ ...item, idx }));
+            const loopItems = [...indexedSponsors, ...indexedSponsors];
             track.innerHTML = loopItems.map(item => `
-                <div class="flex items-center justify-center px-6 sm:px-10">
+                <button
+                    type="button"
+                    onclick="openSponsorModal(${item.idx})"
+                    title="Klik untuk lihat produk & sosmed ${escapeHtml(item.name)}"
+                    class="group flex items-center justify-center px-6 sm:px-10 focus:outline-none cursor-pointer"
+                >
                     <img
                         src="${escapeHtml(item.logo)}"
                         alt="${escapeHtml(item.name)}"
-                        title="${escapeHtml(item.name)}"
                         onerror="this.onerror=null;this.src='https://placehold.co/150x50/f1f5f9/475569?text=SPONSOR';"
-                        class="h-14 sm:h-20 w-auto max-w-[240px] object-contain rounded-xl transition duration-200 hover:scale-105"
+                        class="h-14 sm:h-20 w-auto max-w-[240px] object-contain rounded-xl transition duration-200 group-hover:scale-105"
                     >
-                </div>
+                </button>
             `).join("");
+        }
+
+        function openSponsorModal(sponsorIdx) {
+            const sponsor = SPONSOR_LOGOS[sponsorIdx];
+            if (!sponsor) return;
+
+            const modal = document.getElementById("sponsorProductModal");
+            const logoEl = document.getElementById("sponsorModalLogo");
+            const nameEl = document.getElementById("sponsorModalName");
+            const mediaWrapper = document.getElementById("sponsorModalMediaWrapper");
+            const descEl = document.getElementById("sponsorModalDesc");
+            const linkEl = document.getElementById("sponsorModalSocialLink");
+            const linkIconEl = document.getElementById("sponsorModalSocialIcon");
+            const linkLabelEl = document.getElementById("sponsorModalSocialLabel");
+
+            logoEl.src = sponsor.logo;
+            logoEl.alt = sponsor.name;
+            nameEl.textContent = sponsor.name;
+            descEl.textContent = sponsor.description || `Promo spesial dari ${sponsor.name} untuk peserta PQE Run & Walk Challenge.`;
+
+            const mediaSrc = sponsor.mediaSrc || sponsor.logo;
+            const isVideo = sponsor.mediaType === "video" || /\.(mp4|webm|ogg)$/i.test(mediaSrc);
+
+            if (isVideo) {
+                mediaWrapper.innerHTML = `
+                    <video
+                        id="sponsorModalVideo"
+                        src="${escapeHtml(mediaSrc)}"
+                        controls
+                        autoplay
+                        playsinline
+                        class="w-full max-h-[340px] object-contain bg-black"
+                    ></video>
+                `;
+            } else {
+                mediaWrapper.innerHTML = `
+                    <img
+                        src="${escapeHtml(mediaSrc)}"
+                        alt="Produk ${escapeHtml(sponsor.name)}"
+                        onerror="this.onerror=null;this.src='${escapeHtml(sponsor.logo)}';"
+                        class="w-full max-h-[340px] object-contain bg-slate-900"
+                    >
+                `;
+            }
+
+            const cleanUrl = String(sponsor.socialUrl || "").trim();
+            if (cleanUrl && sponsor.socialType !== "none") {
+                const isWhatsapp = sponsor.socialType === "whatsapp" || /wa\.me|whatsapp\.com/i.test(cleanUrl);
+                linkEl.href = cleanUrl;
+
+                if (isWhatsapp) {
+                    linkEl.className = "flex-1 py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-gradient-to-r from-emerald-600 to-green-500 hover:opacity-95 transition shadow-sm flex items-center justify-center gap-2";
+                    linkIconEl.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>`;
+                    linkLabelEl.textContent = sponsor.socialLabel || "Chat WhatsApp";
+                } else {
+                    linkEl.className = "flex-1 py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-gradient-to-r from-pink-600 via-rose-600 to-amber-500 hover:opacity-95 transition shadow-sm flex items-center justify-center gap-2";
+                    linkIconEl.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`;
+                    linkLabelEl.textContent = sponsor.socialLabel || "Kunjungi Instagram";
+                }
+                linkEl.classList.remove("hidden");
+            } else {
+                linkEl.classList.add("hidden");
+            }
+
+            modal.classList.remove("hidden");
+        }
+
+        function closeSponsorModal() {
+            const modal = document.getElementById("sponsorProductModal");
+            const videoEl = document.getElementById("sponsorModalVideo");
+            if (videoEl) {
+                videoEl.pause();
+                videoEl.src = "";
+            }
+            if (modal) modal.classList.add("hidden");
+        }
+
+        function handleSponsorModalBackdrop(event) {
+            if (event.target && event.target.id === "sponsorProductModal") {
+                closeSponsorModal();
+            }
         }
 
         // =========================================================================
